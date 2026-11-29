@@ -32,7 +32,7 @@ effect judgments, including v1 collection history. It calls the pair judge
 only for uncached shortlisted pairs. Keep the collection and its native PNGs
 at their recorded paths.
 
-The current collector uses Supra's [core 0.15.1 and ParticleGAN 0.11.0 setup](README.md).
+The current collector uses Supra's [core 0.15.2 and ParticleGAN 0.11.1 setup](INSTALL-COHORTS.md).
 The November 17 EMPF experiment used [a separate source checkout](https://github.com/HyperGAN/supra-particle-sliders/tree/c6881116c85407e80656ec7f173174d275b57143/supra_pg0100_vibe)
 with captured core 0.15 development and ParticleGAN 0.10 sources, HNDL 0.10,
 and the verified HyperGAN builder. Use that exact environment to replay the

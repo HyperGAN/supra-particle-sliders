@@ -24,7 +24,7 @@ def configured(assets, monkeypatch):
         contexts=str(contexts), contexts_sha256=file_sha(contexts),
         frozen_base_sha256=native_io.frozen_digest(runtime), device="cpu", rank=2,
         steps=4, batch=4, seed=7, critic_width=8, ema_decay=None)
-    return runtime, SessionConfig("supra", "synthetic-supra-pg095-3dd672a-test-cohort", **options)
+    return runtime, SessionConfig("supra", "synthetic-supra-image-cohort", **options)
 
 
 def test_exact_split_resume_with_metrics_ema_rng_and_coverage(configured):
@@ -44,12 +44,6 @@ def test_exact_split_resume_with_metrics_ema_rng_and_coverage(configured):
         assert equal(second.game.state_dict(), expected_game)
         assert equal(second.ema.state_dict(), expected_ema)
         assert native_io.frozen_digest(fresh) == frozen
-
-
-def test_native_identity_digest_keeps_the_legacy_product_convention(configured):
-    from supra.engine_io import frozen_digest
-    runtime, _ = configured
-    assert native_io.frozen_digest(runtime) == frozen_digest(runtime)
 
 
 def test_native_adapter_ownership_and_zero_strength_survive_real_update(configured):

@@ -11,12 +11,12 @@ import zipfile
 from packaging.version import Version
 import pytest
 
-STABLE = set("""__init__.py cache.py campaign.py card.py convergence.py core081-receipt.json core012-ddb4142-receipt.json engine-receipt.json
-distillation.py fresh_cache.py learning_rates.py lifecycle.lock.json lifecycle.py native_inference.py native_io.py
-native_model.py engine_io.py runtime.py shared.lock.json shared.py thin-product-provenance.json
+STABLE = set("""__init__.py cache.py campaign.py card.py convergence.py engine-receipt.json
+distillation.py fresh_cache.py learning_rates.py lifecycle.py native_inference.py native_io.py
+native_model.py runtime.py scheduled_inference.py shared.py step_strength.py thin-product-provenance.json
 response_binding.py fibo_hndl.py fibo_hndl_010_sources.json fibo_critic.hndl fibo_projection.hndl
 train.py training_profile.py licenses/LICENSE licenses/LICENSE-Supra2-IMG licenses/NOTICE""".split())
-CANDIDATE = {"hndl.py", "hndl_lifecycle.py", "hndl_inference.py", "supra_lora.hndl", "core012-receipt.json", "core012-a794e3-receipt.json", "core012-ddb4142-hndl-receipt.json", "engine-hndl-receipt.json"}
+CANDIDATE = {"hndl.py", "hndl_lifecycle.py", "hndl_inference.py", "supra_lora.hndl", "engine-hndl-receipt.json"}
 
 
 @pytest.fixture
@@ -49,7 +49,7 @@ def test_exact_wheel_contents_and_metadata(profile, built_wheels):
             assert "supra-vibe = supra.vibe:main" in entries
         else:
             assert str(version) == "0.4.0.dev2" and "supra_hndl" in entries
-            assert any("c13890f8e2a1ecf1dc8eb9f2a37f9187cb9fea78" in requirement
+            assert any("b1f780decc516808cfd3019d5e5b674457161f86" in requirement
                        for requirement in metadata.get_all("Requires-Dist"))
 
 

@@ -30,6 +30,7 @@ class SupraCampaignRun:
 
     def render_cases(self):
         lookup = {r['neutral']: r['positive'] for r in self.rows.config['rows']}
+        training_prompts = set(lookup) | set(lookup.values()) | set(self.rows.config['preservation'])
         for row in self.rows.config['verification']:
             for seed in (42, 1234):
                 for label, prompt, scale in (
@@ -40,7 +41,8 @@ class SupraCampaignRun:
                     yield dict(row_id=row['name'], seed=seed, label=label, prompt=prompt, scale=scale,
                                steps=50, cfg=3., width=256, height=256,
                                original_cfg_adapter='both branches', corrected_cfg_adapter='conditional_only',
-                               noise_generator='native CUDA SupraRuntime.noise', heldout_training=False)
+                               noise_generator='native CUDA SupraRuntime.noise',
+                               heldout_training=prompt not in training_prompts)
 
     @torch.no_grad()
     def render(self, case):

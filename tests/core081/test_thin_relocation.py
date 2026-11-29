@@ -49,6 +49,10 @@ def test_native_file_and_selected_definitions_are_unchanged(reference):
     for name, item in provenance["definitions"].items():
         current = selected(Path(cache.__file__).with_name(item["destination"]).read_text(), [name])[name]
         old = deepcopy(original[name])
+        if name == "SupraCampaignRun":
+            # Prompt exposure metadata is covered by test_campaign_cases.
+            for cls in (old, current):
+                cls.body = [item for item in cls.body if getattr(item, "name", None) != "render_cases"]
         if name == "build_supra_campaign":
             for node in ast.walk(old):
                 if isinstance(node, ast.ImportFrom) and node.module == "pg09" and node.level == 1:
