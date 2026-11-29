@@ -18,3 +18,11 @@ def test_verification_cases_report_exposure_of_the_actual_rendered_prompt():
         expected = (case['row_id'] in {'bridge_heldout', 'fruit_control'}
                     or (case['row_id'], case['label']) == ('preservation', 'teacher'))
         assert case['heldout_training'] is expected
+
+
+def test_scoped_owner_pins_the_installed_campaign():
+    import supra.campaign
+    from supra_scoped.baseline import ORIGINAL_SOURCES
+    from supra_scoped.util import source_record
+
+    assert source_record(Path(supra.campaign.__file__)) == ORIGINAL_SOURCES['campaign.py']

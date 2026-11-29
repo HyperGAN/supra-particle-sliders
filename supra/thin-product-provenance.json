@@ -53,7 +53,6 @@
     }
   },
   "allowed_rewrite": {
-    "SupraCampaignRun.render_cases": "Compute training exposure per rendered prompt, including preservation prompts.",
     "build_supra_campaign": "from .pg09 import ConditionalPG09 -> from particle_sliders.pg09 import ConditionalPG09"
   },
   "shared_imports": [
