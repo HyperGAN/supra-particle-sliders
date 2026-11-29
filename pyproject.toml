@@ -17,6 +17,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+merge = ["particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@84c285b38c56d153fb76cd643bb47346579ae29b#subdirectory=packages/particle-slider-merging"]
 native = ["transformers==5.15.0", "diffusers>=0.36", "huggingface-hub>=1.0", "sentencepiece>=0.2", "numpy>=1.26"]
 test = ["pytest>=8", "PyYAML>=6"]
 hndl = ["hndl==0.10.0", "hypergan @ git+https://github.com/HyperGAN/HyperGAN.git@5f368a3770cf5bdae0448995c9f76e29af8049f7"]
@@ -26,6 +27,10 @@ supra = "supra.lifecycle:BACKEND"
 
 [project.entry-points."particle_sliders.inference_backends"]
 supra = "supra.native_inference:BACKEND"
+
+[project.entry-points."particle_sliders.merge_backends"]
+supra = "supra.merge:merge"
+supra-2 = "supra.merge:merge"
 
 [project.entry-points."particle_sliders.training_profiles"]
 supra = "supra.training_profile:profile"
