@@ -18,6 +18,20 @@ or preservation scores. The proposer uses short paired contexts within the
 native T5 limit. Completed calls and unknown pending calls retain the shared
 collector's immutable recovery semantics.
 
+Each v2 manifest keeps one case per distinct neutral/positive prompt pair across
+rounds. It requires positive score at least `--min-score` (default 0.75), neutral
+score at most `--max-neutral-score` (default 0.35), positive measured gain and
+distinct native images. A separate judge views the matched neutral/positive
+panel and must score scene continuity, visible change and integrity at least
+0.8. A failed pair falls back to the next highest-gain eligible case. The
+manifest records the selected images and the pair judgment.
+
+To apply this selection to a completed collection, use its original directory
+and vibe with `--recurate`. This reads the saved native images and individual
+effect judgments, including v1 collection history. It calls the pair judge
+only for uncached shortlisted pairs. Keep the collection and its native PNGs
+at their recorded paths.
+
 The current collector uses Supra's [core 0.15.1 and ParticleGAN 0.11.0 setup](README.md).
 The November 17 EMPF experiment used [a separate source checkout](https://github.com/HyperGAN/supra-particle-sliders/tree/c6881116c85407e80656ec7f173174d275b57143/supra_pg0100_vibe)
 with captured core 0.15 development and ParticleGAN 0.10 sources, HNDL 0.10,
