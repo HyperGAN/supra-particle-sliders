@@ -17,6 +17,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+merge = ["particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@84c285b38c56d153fb76cd643bb47346579ae29b#subdirectory=packages/particle-slider-merging"]
 vibe = ["particle-sliders-vibe[nanoodle] @ git+https://github.com/HyperGAN/particle-sliders.git@5e52fd8ebd018e362e22f1b12b5284d1afa35fac#subdirectory=packages/particle-sliders-vibe"]
 native = ["transformers==5.15.0", "diffusers>=0.36", "huggingface-hub>=1.0", "sentencepiece>=0.2", "numpy>=1.26"]
 test = ["pytest>=8", "PyYAML>=6"]
@@ -30,6 +31,10 @@ supra = "supra.lifecycle:BACKEND"
 
 [project.entry-points."particle_sliders.inference_backends"]
 supra = "supra.native_inference:BACKEND"
+
+[project.entry-points."particle_sliders.merge_backends"]
+supra = "supra.merge:merge"
+supra-2 = "supra.merge:merge"
 
 [project.entry-points."particle_sliders.training_profiles"]
 supra = "supra.training_profile:profile"

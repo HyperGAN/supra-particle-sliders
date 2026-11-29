@@ -238,3 +238,14 @@ Fresh current-source teacher cache calibration: [FRESH-CACHE.md](FRESH-CACHE.md)
 ## Explicit cached HNDL initialization
 
 See [SCOPED.md](SCOPED.md) for the additional `supra_scoped` fresh/FULL/RAW Python API, its completed-cache and exact original HNDL-context prerequisites, and the limited synthetic software evidence. Existing registered defaults and measured LR cohorts remain unchanged.
+
+## Merge Supra sliders
+
+Install the `merge` extra and run
+
+```sh
+particle-slider-merge --model supra-2 --slider warm.safetensors 0.8 --slider cool.safetensors -0.3 --out mixed.safetensors
+python scripts/infer_supra.py --adapter mixed.safetensors --scale 0.75 --prompt "a room" --out room.png
+```
+
+Native LoRA factors concatenate exactly at their combined rank and preserve the original classifier-free-guidance branch policy. Inference-v2 inputs use the same merge command with the two .pt files and the same renderer. Both formats retain the source weights at full size.

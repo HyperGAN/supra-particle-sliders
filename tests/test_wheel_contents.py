@@ -12,7 +12,7 @@ from packaging.version import Version
 import pytest
 
 STABLE = set("""__init__.py cache.py campaign.py card.py convergence.py engine-receipt.json
-distillation.py fresh_cache.py learning_rates.py lifecycle.py native_inference.py native_io.py
+distillation.py fresh_cache.py learning_rates.py lifecycle.py merge.py native_inference.py native_io.py
 native_model.py runtime.py scheduled_inference.py shared.py step_strength.py thin-product-provenance.json
 response_binding.py fibo_hndl.py fibo_hndl_010_sources.json fibo_critic.hndl fibo_projection.hndl
 train.py training_profile.py licenses/LICENSE licenses/LICENSE-Supra2-IMG licenses/NOTICE""".split())
