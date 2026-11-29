@@ -44,7 +44,7 @@ def _read_source(path):
     return identity, rank, names, state
 
 
-def merge(request):
+def _merge(request, backend_names):
     from particle_slider_merging.lora import concat_factors
     from particle_slider_merging.union import is_union, write_union
     first = Path(request["sources"][0]["path"])
@@ -52,7 +52,7 @@ def merge(request):
         native_raw = stream.read(2) == b"PK"
     if native_raw or is_union(first):
         from particle_slider_merging.native import raw_identity
-        return write_union(dict(request, model="supra"), validate=lambda path, _: raw_identity(path, {"supra"}))
+        return write_union(dict(request, model="supra"), validate=lambda path, _: raw_identity(path, backend_names))
     sources = [_read_source(source["path"]) for source in request["sources"]]
     identity, _, names, _ = sources[0]
     if any(meta != identity or keys != names for meta, _, keys, _ in sources):
@@ -68,6 +68,14 @@ def merge(request):
     save_file(state, str(Path(request["output"])), metadata={k: json.dumps(v) for k, v in metadata.items()})
     return {"method": "exact_lora_concatenation", "scores": {"projections": len(names), "rank": rank}}
 
+def merge(request):
+    return _merge(request, {"supra"})
+
+
+def merge_hndl(request):
+    return _merge(request, {"supra_hndl"})
+
+
 def _install(session, packets, weights):
     """Swap only the FP32 residual factors; the native CFG branch controls their strength."""
     from particle_slider_merging.lora import concat_factors
@@ -78,10 +86,19 @@ def _install(session, packets, weights):
     positions = {id(value): "weights." + str(i) for i, value in enumerate(network.weights)}
     used = set()
     replacements = []
+    graphs = []
     for layer in runtime.loras:
         down, up = positions[id(layer.down.weight)], positions[id(layer.up.weight)]
         used.update((down, up))
         merged = concat_factors(((p["network"][down], p["network"][up], w) for p, w in zip(packets, weights, strict=True)))
+        if hasattr(layer, "_graph"):
+            # The HNDL graph owns the very same two factor Modules through its
+            # execution plan. Its output is the residual before CFG/strength.
+            d, u = (v.to(layer.down.weight) for v in merged)
+            def graph_residual(module, args, kwargs, result, *, d=d, u=u):
+                return nn.functional.linear(nn.functional.linear(kwargs["value"], d), u)
+            graphs.append((layer._graph, graph_residual))
+            continue
         for attr, value in zip(("down", "up"), merged, strict=True):
             old = getattr(layer, attr)
             new = nn.Linear(value.shape[1], value.shape[0], bias=False, device="meta")
@@ -90,6 +107,8 @@ def _install(session, packets, weights):
     if not used or used != set(positions.values()):
         raise ValueError("Supra RAW contains parameters outside its linear residuals")
     with ExitStack() as stack:
+        for graph, residual in graphs:
+            stack.callback(graph.register_forward_hook(residual, with_kwargs=True).remove)
         for layer, name, new, old in replacements:
             setattr(layer, name, new)
             stack.callback(setattr, layer, name, old)
@@ -101,4 +120,11 @@ def _open_inference(artifact, *, operation="render", **kwargs):
     return open_raw_union(artifact, model="supra", backend_names={"supra"}, install=_install, operation=operation, **kwargs)
 
 
+def _open_hndl_inference(artifact, *, operation="render", **kwargs):
+    from particle_slider_merging.native import open_raw_union
+    return open_raw_union(artifact, model="supra", backend_names={"supra_hndl"},
+                          install=_install, operation=operation, **kwargs)
+
+
 merge.open_inference = _open_inference
+merge_hndl.open_inference = _open_hndl_inference

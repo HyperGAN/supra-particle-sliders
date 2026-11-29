@@ -34,10 +34,10 @@ def main():
             meta = handle.metadata() or {}
         if "rank" not in meta:
             from particle_slider_merging.union import read_manifest
-            from supra.merge import merge
+            from particle_slider_merging.task import open_merged_inference
             cohort = read_manifest(args.adapter, model="supra")["cohort"]
             frozen = cohort["identity"]["model"]["frozen_parameter_sha256"]
-            with merge.open_inference(args.adapter, operation="render",
+            with open_merged_inference(args.adapter, operation="render",
                                       options={"device": args.device, "frozen_base_sha256": frozen}) as session:
                 image = session.render(prompt=args.prompt, seed=args.seed, strength=args.scale,
                                        steps=args.steps, cfg=args.cfg)

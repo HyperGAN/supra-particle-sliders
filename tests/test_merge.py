@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+import pytest
 import torch
 from supra.merge import merge
 from supra.runtime import SupraRuntime, TARGETS, model_module
@@ -35,12 +36,19 @@ def test_native_merged_signed_projection_reloads(tmp_path):
         torch.testing.assert_close(actual, expected, rtol=2e-5, atol=3e-6)
 
 
-def test_v2_union_uses_native_cfg_strength_and_restores_factors():
+@pytest.mark.parametrize("hndl", [False, True])
+def test_v2_union_uses_native_cfg_strength_and_restores_factors(hndl):
     from supra.merge import _install
     from supra.response_binding import SupraRuntimeResponseAdapter
 
     torch.manual_seed(13)
     runtime = make_runtime(2)
+    if hndl:
+        from importlib.metadata import distribution
+        if not distribution("supra-particle-sliders").version.startswith("0.4."):
+            pytest.skip("requires the HNDL wheel and its locked builder")
+        from supra.hndl import bind_native_loras
+        bind_native_loras(runtime)
     runtime.device = torch.device("cpu")
     runtime.model.requires_grad_(False)
     for layer in runtime.loras:

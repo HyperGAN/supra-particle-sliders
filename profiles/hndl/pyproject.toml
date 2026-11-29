@@ -19,6 +19,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+merge = ["particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@84c285b38c56d153fb76cd643bb47346579ae29b#subdirectory=packages/particle-slider-merging"]
 native = ["transformers==5.15.0", "diffusers>=0.36", "huggingface-hub>=1.0", "sentencepiece>=0.2", "numpy>=1.26"]
 test = ["pytest>=8", "PyYAML>=6"]
 
@@ -37,3 +38,8 @@ include = ["supra*"]
 
 [tool.setuptools.package-data]
 supra = ["engine-receipt.json", "engine-hndl-receipt.json", "thin-product-provenance.json", "*.hndl", "fibo_hndl_010_sources.json", "licenses/*"]
+
+[project.entry-points."particle_sliders.merge_backends"]
+supra = "supra.merge:merge_hndl"
+supra-2 = "supra.merge:merge_hndl"
+supra_hndl = "supra.merge:merge_hndl"
