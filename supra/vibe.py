@@ -3,7 +3,9 @@ import gc
 import hashlib
 from io import BytesIO
 from math import isclose
+import os
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 
 def workflow_graphs(prompt_model, judge_model):
@@ -96,15 +98,33 @@ class SupraVibe:
         return result
 
     def render(self, prompt, seed, destination, *, request_id):
-        destination = Path(destination) / 'image.png'
+        from particle_sliders_vibe import digest, read_json, write_json
+
+        destination = Path(destination)
+        image_path = destination / 'image.png'
+        request = dict(prompt=prompt, seed=seed, request_id=request_id, product_sha256=digest(self.identity))
         if destination.exists():
-            raise FileExistsError('immutable native output required')
-        runtime = self.get_runtime()
-        runtime.encode(prompt)  # Native token bound; never truncate a proposal.
-        image = runtime.render(prompt, seed, scale=0., steps=50, cfg=3.)
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        image.save(destination)
-        return dict(path=str(destination), sha256=file_hash(destination), prompt=prompt,
+            receipt = read_json(destination / 'render.json')
+            sha256 = file_hash(image_path)
+            if receipt != dict(request=request, sha256=sha256):
+                raise ValueError('saved Supra render differs from its request or image digest')
+        else:
+            runtime = self.get_runtime()
+            runtime.encode(prompt)  # Native token bound; never truncate a proposal.
+            image = runtime.render(prompt, seed, scale=0., steps=50, cfg=3.)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            with TemporaryDirectory(dir=destination.parent, prefix='.supra-render-') as temporary:
+                staged = Path(temporary) / 'result'
+                staged.mkdir()
+                staged_image = staged / image_path.name
+                with staged_image.open('wb') as stream:
+                    image.save(stream, format='PNG')
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                sha256 = file_hash(staged_image)
+                write_json(staged / 'render.json', dict(request=request, sha256=sha256))
+                staged.rename(destination)
+        return dict(path=str(image_path), sha256=sha256, prompt=prompt,
                     seed=seed, request_id=request_id)
 
     def close(self):
@@ -189,6 +209,10 @@ def training_manifest(collection, *, check_pair, min_score=.75, max_neutral_scor
                 if not isclose(case['gain'], gain, rel_tol=0, abs_tol=1e-12):
                     raise ValueError('case gain disagrees with its judgments')
                 if gain > 0 and positive >= min_score and neutral <= max_neutral_score:
+                    for side in ('neutral', 'positive'):
+                        output = case[side]['output']
+                        if output['prompt'] != prompt[side] or output['seed'] != case['seed']:
+                            raise ValueError('curated Supra media belongs to a different prompt or seed')
                     groups.setdefault(key, []).append((gain, round_['index'], candidate, case))
     rows = []
     for key, choices in groups.items():
