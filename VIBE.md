@@ -18,10 +18,19 @@ or preservation scores. The proposer uses short paired contexts within the
 native T5 limit. Completed calls and unknown pending calls retain the shared
 collector's immutable recovery semantics.
 
+The collector records a pending request before rendering. Each local render
+commits its PNG and a receipt bound to the prompt, seed, request ID, and Supra
+configuration in one step. If the collector stops before it records the
+result, `--retry-pending` reuses the committed image after checking its
+digest. Reconcile pending paid provider requests before enabling that retry.
+The same evidence boundary preserves judged attempts in
+[Anima's recovery workflow](https://github.com/HyperGAN/anima-particle-sliders/pull/67).
+
 Each v2 manifest keeps one case per distinct neutral/positive prompt pair across
 rounds. It requires positive score at least `--min-score` (default 0.75), neutral
 score at most `--max-neutral-score` (default 0.35), positive measured gain and
-distinct native images. A separate judge views the matched neutral/positive
+distinct native images whose recorded prompts and seeds match the training
+case. A separate judge views the matched neutral/positive
 panel and must score scene continuity, visible change and integrity at least
 0.8. A failed pair falls back to the next highest-gain eligible case. The
 manifest records the selected images and the pair judgment.
@@ -30,7 +39,8 @@ To apply this selection to a completed collection, use its original directory
 and vibe with `--recurate`. This reads the saved native images and individual
 effect judgments, including v1 collection history. It calls the pair judge
 only for uncached shortlisted pairs. Keep the collection and its native PNGs
-at their recorded paths.
+at their recorded paths. To extend an earlier collection, use its original
+Supra source and environment.
 
 The current collector uses Supra's [core 0.15.2 and ParticleGAN 0.11.1 setup](INSTALL-COHORTS.md).
 The November 17 EMPF experiment used [a separate source checkout](https://github.com/HyperGAN/supra-particle-sliders/tree/c6881116c85407e80656ec7f173174d275b57143/supra_pg0100_vibe)
