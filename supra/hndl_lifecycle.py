@@ -1,4 +1,4 @@
-"""Distinct Supra core0.13/PG0.11.1/HyperGAN develop/HNDL lifecycle candidate.
+"""Distinct Supra core 0.16.0 / ParticleGAN 0.16.0/HyperGAN develop/HNDL lifecycle candidate.
 
 The product validates its native assets and owns orchestration. All network
 execution, GAN updates, optimizers, penalties and checkpoint validation stay in
@@ -133,7 +133,7 @@ def prepare(options, *, runtime=None):
             critic = HNDLFieldCritic(4, rows.condition_width, (32, 32), options.get("critic_width", 32)).to(device)
         game = ConditionalParticleGAN(backend, rows, critic, conditions=None, particles=None,
             response_domain="continuous_field", response_scale=rows.response_scale(),
-            preset="bispf_optimized", batch_size=4, seed=options.get("seed", 7),
+            batch_size=4, seed=options.get("seed", 7),
             total_steps=options.get("steps", 4), sampling="balanced")
         run = campaign.SupraCampaignRun(runtime, rows, backend, game)
         selected = {}
