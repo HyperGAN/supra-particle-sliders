@@ -1,7 +1,7 @@
 # Installation cohorts
 
 Install this checkout in a fresh Python 3.11 or later environment. It pins core
-0.15.2 at `b1f780decc516808cfd3019d5e5b674457161f86` and ParticleGAN 0.11.1.
+0.16.0 at `317e0c1c1a234db5d440ab3fad97f50b62e0a04b` and ParticleGAN 0.16.0.
 
 ```sh
 python -m pip install '.[test]'

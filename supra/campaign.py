@@ -97,7 +97,7 @@ def build_supra_campaign(runtime, rows, *, model_identity, total_steps=28800, ba
         critic = CampaignFieldCritic(4, rows.condition_width, critic_width).to(device)
     game = ConditionalParticleGAN(backend, rows, critic, conditions=None, particles=None,
                           response_domain='continuous_field', response_scale=calibrated_scale,
-                          preset='bispf_optimized', batch_size=batch_size, seed=seed,
+                          batch_size=batch_size, seed=seed,
                           total_steps=total_steps, sampling='balanced', recipe_overrides=recipe_overrides)
     return SupraCampaignRun(runtime, rows, backend, game)
 

@@ -29,7 +29,7 @@ def guard():
     hndl.verify_sources()
     from importlib import metadata
     from particlegan import init as pg_init
-    if metadata.version('particlegan') != '0.11.1' or source_record(pg_init.__file__)['sha256'] != policy.INIT_SHA:
+    if metadata.version('particlegan') != '0.16.0' or source_record(pg_init.__file__)['sha256'] != policy.INIT_SHA:
         raise RuntimeError('exact original public initializer required')
 
 def sources():
@@ -139,7 +139,7 @@ class Training(ownership.Owner):
                 self.backend=ReceiptBackend(native,self.initialization,self.sources)
                 # Receipt already exists in actual backend metadata/signature.
                 self.game=ConditionalParticleGAN(self.backend,rows,critic,conditions=None,particles=None,
-                    response_domain='continuous_field',response_scale=rows.response_scale(),preset='bispf_optimized',
+                    response_domain='continuous_field',response_scale=rows.response_scale(),
                     batch_size=4,seed=options.get('seed',7),total_steps=options.get('steps',4),sampling='balanced')
                 if self.game.prior is not None:raise RuntimeError('adapter-only Supra must not acquire a prior/bank')
                 if packet is not None:

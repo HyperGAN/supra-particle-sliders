@@ -45,15 +45,15 @@ def test_exact_wheel_contents_and_metadata(profile, built_wheels):
         assert version.is_prerelease == (profile == "CANDIDATE")
         entries = wheel.read(next(name for name in names if name.endswith(".dist-info/entry_points.txt"))).decode()
         if profile == "STABLE":
-            assert str(version) == "0.3.1" and "supra_hndl" not in entries
+            assert str(version) == "0.3.2" and "supra_hndl" not in entries
             assert "supra-vibe = supra.vibe:main" in entries
         else:
-            assert str(version) == "0.4.0.dev2" and "supra_hndl" in entries
-            assert any("b1f780decc516808cfd3019d5e5b674457161f86" in requirement
+            assert str(version) == "0.4.0.dev3" and "supra_hndl" in entries
+            assert any("317e0c1c1a234db5d440ab3fad97f50b62e0a04b" in requirement
                        for requirement in metadata.get_all("Requires-Dist"))
 
 
-@pytest.mark.parametrize("available,expected", [("both", "0.3.1"), ("candidate_only", "0.4.0.dev2")])
+@pytest.mark.parametrize("available,expected", [("both", "0.3.2"), ("candidate_only", "0.4.0.dev3")])
 def test_pip_selection_with_both_and_candidate_only_availability(tmp_path, built_wheels, available, expected):
     wheelhouse = tmp_path / "wheelhouse"
     wheelhouse.mkdir()

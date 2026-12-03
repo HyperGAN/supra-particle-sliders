@@ -1,12 +1,12 @@
 > **Calculated memory planning:** training **8 GiB VRAM / 8 GiB host RAM** (256×256, B=4, FP32 storage; BF16 CUDA autocast); sampling **8 GiB VRAM / 8 GiB host RAM** (256×256). See [MEMORY.md](MEMORY.md) for checkpointed/phase variants, attention fallback and exact limits. These are conservative calculated budgets, not measured peaks.
 
-**Current source: core 0.15.2 / ParticleGAN 0.11.1.** See the [installation and cohort guide](INSTALL-COHORTS.md).
+**Current source: core 0.16.0 / ParticleGAN 0.16.0.** See the [installation and cohort guide](INSTALL-COHORTS.md).
 
-# Supra particle sliders — current ParticleGAN 0.11.1 integration
+# Supra particle sliders — current ParticleGAN 0.16.0 integration
 
-The canonical package is now **0.3.1**, using `particle-sliders-core==0.15.2`
-from exact source `b1f780decc516808cfd3019d5e5b674457161f86` and official
-**ParticleGAN 0.11.1**. Python 3.11 or newer is required. New training uses the
+The canonical package is now **0.3.2**, using `particle-sliders-core==0.16.0`
+from exact source `317e0c1c1a234db5d440ab3fad97f50b62e0a04b` and official
+**ParticleGAN 0.16.0**. Python 3.11 or newer is required. New training uses the
 installed `supra` image backend through the shared isolated dispatcher:
 
 ```bash
@@ -43,7 +43,7 @@ See [learning-rate evidence and reusable options](https://github.com/HyperGAN/su
 the exact scope and held-out confirmation score `0.782762` (OFF `1.0`).
 The canonical generator remains an ordinary LoRA **adapter GAN**, `particles=None`;
 no particle bank or locally copied GAN formula is introduced. The optional
-[HNDL preview](profiles/hndl/README.md) has a separate 0.4.0.dev1 source cohort.
+[HNDL preview](profiles/hndl/README.md) has a separate 0.4.0.dev3 source cohort.
 
 The current change updates software integration. Published FinalBoss MSE weights,
 recipes, base model revisions and historical source locks are unchanged; those

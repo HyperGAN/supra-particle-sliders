@@ -1,6 +1,6 @@
 # Optional Supra HNDL profile
 
-The optional wheel uses the same reviewed core 0.15.2 and ParticleGAN 0.11.1 as
+The optional wheel uses the same reviewed core 0.16.0 and ParticleGAN 0.16.0 as
 the canonical Supra package. It registers the separate `supra_hndl` backend and
 keeps the pinned HyperGAN/HNDL native LoRA binding and shared spatial critic.
 
