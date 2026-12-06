@@ -1,13 +1,17 @@
 > **Calculated memory planning:** training **8 GiB VRAM / 8 GiB host RAM** (256×256, B=4, FP32 storage; BF16 CUDA autocast); sampling **8 GiB VRAM / 8 GiB host RAM** (256×256). See [MEMORY.md](MEMORY.md) for checkpointed/phase variants, attention fallback and exact limits. These are conservative calculated budgets, not measured peaks.
 
-**Current source: core 0.16.0 / ParticleGAN 0.16.0.** See the [installation and cohort guide](INSTALL-COHORTS.md).
+# Supra particle sliders
 
-# Supra particle sliders — current ParticleGAN 0.16.0 integration
-
-The canonical package is now **0.3.2**, using `particle-sliders-core==0.16.0`
-from exact source `317e0c1c1a234db5d440ab3fad97f50b62e0a04b` and official
-**ParticleGAN 0.16.0**. Python 3.11 or newer is required. New training uses the
-installed `supra` image backend through the shared isolated dispatcher:
+Fresh training uses ParticleGAN 0.16.2 and `anima-2b-v2` through the
+installed `supra` image backend. Each native self- and cross-attention Q/K/V/O
+has a rank-16 branch sharing one 256×4 bank. The per-position paired critic
+operates on the cached 4×32×32 velocity at sigma 0.15 and response scale 1.
+Use the same admitted model, positive/neutral cache, contexts and digests.
+Omit legacy `critic_width` and calibrated `response_scale` fields on a fresh
+configuration so it takes the paired defaults. The CPU regression exercises
+a tiny native SupraDiT, FULL resume and RAW inference. Pretrained v2 quality
+has not been measured. Reproduce archived training and RAW on its original
+[0.16.0 product commit](https://github.com/HyperGAN/supra-particle-sliders/tree/7c23eb75f9f5052ff0b1a817e1010f6e4919b7c4).
 
 ```bash
 python -m pip install -r requirements.txt
