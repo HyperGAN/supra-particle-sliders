@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = {file = "LICENSE"}
 dependencies = [
-  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@9a1ed6be01398f6f83dbc9da3f3c316427ac6fd6#subdirectory=packages/particle-sliders-core",
+  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@1aa5038be0c874a06590ba9c8ce7b82ad62d13db#subdirectory=packages/particle-sliders-core",
   "particlegan==0.16.2",
   "safetensors>=0.5",
   "Pillow>=13.0.0",
