@@ -10,7 +10,8 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = {file = "LICENSE"}
 dependencies = [
-  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@317e0c1c1a234db5d440ab3fad97f50b62e0a04b#subdirectory=packages/particle-sliders-core",
+  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@9a1ed6be01398f6f83dbc9da3f3c316427ac6fd6#subdirectory=packages/particle-sliders-core",
+  "particlegan==0.16.2",
   "safetensors>=0.5",
   "Pillow>=13.0.0",
   "numpy>=1.26",
@@ -27,10 +28,10 @@ hndl = ["hndl==0.10.0", "hypergan @ git+https://github.com/HyperGAN/HyperGAN.git
 supra-vibe = "supra.vibe:main"
 
 [project.entry-points."particle_sliders.image_backends"]
-supra = "supra.lifecycle:BACKEND"
+supra = "supra.installed:BACKEND"
 
 [project.entry-points."particle_sliders.inference_backends"]
-supra = "supra.native_inference:BACKEND"
+supra = "supra.installed:INFERENCE_BACKEND"
 
 [project.entry-points."particle_sliders.merge_backends"]
 supra = "supra.merge:merge"
