@@ -2,7 +2,7 @@
 
 # Supra particle sliders
 
-Fresh training uses ParticleGAN 0.16.2 and `anima-2b-v2` through the
+Fresh training uses ParticleGAN 0.17.0 and `anima-2b-v2` through the
 installed `supra` image backend. Each native self- and cross-attention Q/K/V/O
 has a rank-16 branch sharing one 256×4 bank. The per-position paired critic
 operates on the cached 4×32×32 velocity at sigma 0.15 and response scale 1.
@@ -12,6 +12,7 @@ configuration so it takes the paired defaults. The CPU regression exercises
 a tiny native SupraDiT, FULL resume and RAW inference. Pretrained v2 quality
 has not been measured. Reproduce archived training and RAW on its original
 [0.16.0 product commit](https://github.com/HyperGAN/supra-particle-sliders/tree/7c23eb75f9f5052ff0b1a817e1010f6e4919b7c4).
+Use [the 0.16.2 product revision](https://github.com/HyperGAN/supra-particle-sliders/tree/00bf4510382b283540d1ff021a86d8f0840a63d8) to resume paired FULL checkpoints created before 0.17.0.
 
 ```bash
 python -m pip install -r requirements.txt
