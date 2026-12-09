@@ -1,7 +1,7 @@
 """Dispatch the installed native cohort without mixing legacy FULL or RAW files."""
 from importlib.metadata import version
 
-if version("particlegan") == "0.16.2":
+if version("particlegan") in ("0.16.2", "0.17.0"):
     from .paired import BACKEND, INFERENCE_BACKEND
 else:
     from .lifecycle import BACKEND
