@@ -14,16 +14,16 @@ from particle_sliders import joint2
 from particle_sliders.joint2_attachment import (
     NativeConstruction, PairedFieldRows, SharedNetAttentionAdapter, open_native_training, paired_native_game,
 )
-from particle_sliders.field_critic import seed_initialization_rng
 from particle_sliders.inference import InferenceBackend, InferenceBinding, native_identity
 from particle_sliders.lifecycle import Backend, Binding
+from particle_sliders.paired_profiles import seeded
 
 from . import native_io
 from .campaign import SupraCampaignRun, teacher_parity
 from .lifecycle import CAPABILITIES, preflight
 from .native_inference import CAPABILITIES as RENDER_CAPABILITIES
-from .paired import PairedSupraResponse as _Cycle28Response, data, projections, validate
-from .runtime import MODEL_REV, T5_REV, VAE_REV, SupraRuntime
+from .paired import PairedSupraResponse as _Cycle28Response, data, native, projections, validate
+from .runtime import MODEL_REV, T5_REV, VAE_REV
 
 NAME = "supra_joint2"
 PROTOCOL = "supra-particle-joint2-r16-v1-native-cfg-euler"
@@ -55,28 +55,19 @@ def bind(runtime, stack, expected):
     return PairedSupraResponse(runtime, adapter, identity), identity
 
 
-def native(options):
-    return SupraRuntime(options["device"], rank=16, allow_hub=False)
-
-
-def critic_for(channels):
-    """The Supra velocity carries no memory channel, so joint2 uses its plain comparator."""
-    return joint2.JointComparatorCritic(channels, channel_axis=1)
-
-
 def prepare(options, *, runtime=None, construction):
     runtime = native(options) if runtime is None else runtime
     seed = options.get("seed", 7)
     rows, contexts = data(options, device=runtime.device)
     devices = [runtime.device.index or 0] if runtime.device.type == "cuda" else []
-    with ExitStack() as stack, torch.random.fork_rng(devices=devices):
-        seed_initialization_rng(seed, devices)
+    with ExitStack() as stack, seeded(seed, devices):
         backend, model_identity = bind(runtime, stack, options["frozen_base_sha256"])
         original_encode = runtime.encode
         runtime.cache = {p: tuple(item.to(runtime.device) for item in entry) for p, entry in contexts.items()}
         runtime.encode = runtime.cache.__getitem__
         adapter = backend.network
-        critic = critic_for(rows.response_shape[1]).to(runtime.device)
+        # The Supra velocity carries no memory channel, so joint2 uses its plain comparator.
+        critic = joint2.critic(rows.response_shape[1]).to(runtime.device)
         game = paired_native_game(backend, adapter, PairedFieldRows(rows), critic, construction,
                                   response_domain="continuous_field")
         run = SupraCampaignRun(runtime, rows, backend, game)
