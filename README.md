@@ -10,11 +10,12 @@ route through one shared mixing net and one 256×4 bank. The plain joint
 comparator critic (`JointComparatorCritic`; the velocity has no memory channel)
 operates per position on the cached 4×32×32 velocity at sigma 0.15 and response
 scale 1. Learning rates, steps and batch are unchanged.
-Archived `anima-2b-v2` (cycle28, `PairedFormCritic`) RAWs and FULLs made under
-the `supra` backend keep loading and resuming through the unchanged
-[supra/paired.py](supra/paired.py); resume them with `--profile supra_cycle28`
-(`python -m supra.train` selects it for a `--resume` whose configuration names
-`supra`). A fresh configuration names `supra_joint2`.
+Archived `anima-2b-v2` (cycle28, `PairedFormCritic`) RAWs made under the
+`supra` backend keep loading through the unchanged [supra/paired.py](supra/paired.py).
+A FULL binds the source of every module its backend, network and critic reach,
+so an archived FULL resumes with the product revision that wrote it, using
+`--profile supra_cycle28` (`python -m supra.train` selects it for a `--resume`
+whose configuration names `supra`). A fresh configuration names `supra_joint2`.
 Use the same admitted model, positive/neutral cache, contexts and digests.
 Omit legacy `critic_width` and calibrated `response_scale` fields on a fresh
 configuration so it takes the paired defaults. The CPU regression exercises
