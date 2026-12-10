@@ -1,28 +1,44 @@
 from copy import deepcopy
+import hashlib
+from pathlib import Path
 
+import pytest
 import torch
 from particle_sliders.engine import _hash
 from particle_sliders.lifecycle import SessionConfig
 
-from supra import native_io, paired
+from supra import native_io, paired, paired_joint2
 from .test_thin_relocation import assets
 
+# (module, backend name, critic class name): fresh joint2 first, archived cycle28 side by side.
+FORMULATIONS = [(paired_joint2, "supra_joint2", "JointComparatorCritic"),
+                (paired, "supra", "PairedFormCritic")]
+IDS = ["joint2", "cycle28"]
 
-def test_native_qkvo_exact_resume_and_raw(assets):
-    runtime, native_config, cache, contexts = assets
-    # The fixture's disabled legacy shells have rank 2. All active branches must be rank 16.
-    runtime.rank = 16
-    config = SessionConfig("supra", "paired-supra-cpu",
+
+def _config(name, cohort, runtime, native_config, cache, contexts):
+    return SessionConfig(name, cohort,
         native_config=native_config, cache=str(cache), cache_sha256=native_io.file_sha(cache),
         contexts=str(contexts), contexts_sha256=native_io.file_sha(contexts),
         frozen_base_sha256=native_io.frozen_digest(runtime), device="cpu", steps=2, batch=2, seed=7)
+
+
+@pytest.mark.parametrize("module,name,critic", FORMULATIONS, ids=IDS)
+def test_native_qkvo_exact_resume_and_raw(assets, module, name, critic):
+    from unittest.mock import patch
+    from particle_sliders.inference import open_inference
+    runtime, native_config, cache, contexts = assets
+    # The fixture's disabled legacy shells have rank 2. All active branches must be rank 16.
+    runtime.rank = 16
+    config = _config(name, "paired-supra-cpu", runtime, native_config, cache, contexts)
     frozen = _hash(runtime.model.state_dict())
-    with paired.BACKEND.open(config, runtime=runtime) as session:
+    with module.BACKEND.open(config, runtime=runtime) as session:
         game = session.game
         assert game.signature["pg_version"] == "0.17.0" and game.sigma == .15
         assert game.network.particles.shape == (256, 4)
         assert len(game.network.branches) == 8 * len(runtime.model.blocks)
         assert all(branch.down.out_features == 16 for branch in game.network.branches)
+        assert type(game.critic).__name__ == critic
         assert game.critic is not None and game.provider is not None and game.conditions is None
         assert torch.allclose(game.evaluate(0), game.rows[0].neutral)
         session.step()
@@ -31,33 +47,42 @@ def test_native_qkvo_exact_resume_and_raw(assets):
         final, expected = deepcopy(game.state_dict()), game.evaluate(0)
         raw = session.export_inference(selection="raw")
         assert not torch.equal(expected, game.rows[0].neutral)
-    with paired.BACKEND.open_training(config, runtime=runtime, resume=midway) as session:
+    with module.BACKEND.open_training(config, runtime=runtime, resume=midway) as session:
         session.step()
         assert _hash(session.game.state_dict()) == _hash(final)
-    from unittest.mock import patch
-    from particle_sliders.inference import open_inference
-    with patch("supra.paired.native", return_value=runtime), open_inference(raw, backend=paired.INFERENCE_BACKEND,
+    with patch(f"{module.__name__}.native", return_value=runtime), open_inference(raw, backend=module.INFERENCE_BACKEND,
             options=dict(device="cpu", frozen_base_sha256=config.options["frozen_base_sha256"])) as session:
         assert session.binding.network.particles.shape == (256, 4)
     assert _hash(runtime.model.state_dict()) == frozen
 
 
-def test_installed_paired_backend_loads_current_full_and_raw(assets):
+def test_joint2_shares_one_net_and_stamps_the_winner(assets):
+    from particle_sliders import joint2
+    runtime, native_config, cache, contexts = assets
+    runtime.rank = 16
+    config = _config("supra_joint2", "paired-supra-joint2", runtime, native_config, cache, contexts)
+    with paired_joint2.BACKEND.open(config, runtime=runtime) as session:
+        network = session.game.network
+        assert all(branch.net is network.net for branch in network.branches)
+        assert sum(1 for m in network.modules() if isinstance(m, joint2.SharedMixingNet)) == 1
+        assert session.binding.inference.configuration == joint2.geometry()
+        assert session.binding.inference.identity["protocol"] == paired_joint2.PROTOCOL
+        assert session.game.backend.fresh_initialization["formulation"] == joint2.PROFILE
+        assert session.game.recipe.effective_critic_formulation == joint2.PRESET
+
+
+@pytest.mark.parametrize("module,name,critic", FORMULATIONS, ids=IDS)
+def test_installed_paired_backend_loads_current_full_and_raw(assets, module, name, critic):
     from unittest.mock import patch
 
     from particle_sliders.inference import open_inference
-    from particle_sliders.lifecycle import backend
+    from particle_sliders.lifecycle import BackendUnavailable, backend
 
     runtime, native_config, cache, contexts = assets
     runtime.rank = 16
     identity = native_io.frozen_digest(runtime)
-    config = SessionConfig(
-        "supra", "paired-supra-load", native_config=native_config,
-        cache=str(cache), cache_sha256=native_io.file_sha(cache),
-        contexts=str(contexts), contexts_sha256=native_io.file_sha(contexts),
-        frozen_base_sha256=identity, device="cpu", steps=2, batch=2, seed=7,
-    )
-    installed = backend("supra")
+    config = _config(name, "paired-supra-load", runtime, native_config, cache, contexts)
+    installed = backend(name)
     with installed.open_training(config, runtime=runtime) as session:
         assert session.game.signature["pg_version"] == "0.17.0"
         assert session.game.recipe.effective_critic_formulation == "unified_v17"
@@ -66,7 +91,27 @@ def test_installed_paired_backend_loads_current_full_and_raw(assets):
         raw = session.export_inference(selection="raw")
     with installed.open_training(config, runtime=runtime, resume=full) as session:
         assert session.game.completed_steps == 0 and torch.equal(session.evaluate(0), expected)
-    with patch("supra.paired.native", return_value=runtime), open_inference(
+    with patch(f"{module.__name__}.native", return_value=runtime), open_inference(
         raw, options=dict(device="cpu", frozen_base_sha256=identity)
     ) as session:
         assert session.binding.network.particles.shape == (256, 4)
+    # Each RAW stays bound to its own backend and formulation.
+    other = paired if module is paired_joint2 else paired_joint2
+    with pytest.raises(BackendUnavailable, match="registration differs"):
+        with patch(f"{other.__name__}.native", return_value=runtime), open_inference(
+            raw, backend=other.INFERENCE_BACKEND, options=dict(device="cpu", frozen_base_sha256=identity)):
+            pass
+
+
+def test_fresh_profile_trains_joint2_and_archived_profile_keeps_cycle28():
+    from supra.training_profile import cycle28_profile, profile
+    assert profile()["name"] == "supra" and profile()["backend"] == "supra_joint2"
+    assert cycle28_profile()["name"] == "supra_cycle28" and cycle28_profile()["backend"] == "supra"
+
+
+def test_cycle28_source_stays_byte_identical_for_archived_artifacts():
+    # Archived RAW/FULL identities bind the sha256 of supra/paired.py and its module name.
+    digest = hashlib.sha256(Path(paired.__file__).read_bytes()).hexdigest()
+    assert digest == "9b579bd8af4bcbc02d3030747f2f52a7edaee1af789e8d7ee838db19cb4343db"
+    assert paired.BACKEND.name == paired.INFERENCE_BACKEND.name == "supra"
+    assert paired_joint2.BACKEND.name == paired_joint2.INFERENCE_BACKEND.name == "supra_joint2"

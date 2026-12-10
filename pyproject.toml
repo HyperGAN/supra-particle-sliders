@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = {file = "LICENSE"}
 dependencies = [
-  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@123a1c9f7d37f85d3098b4735a225f8c3a0e6a26#subdirectory=packages/particle-sliders-core",
+  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@81cd83fc80f8518b1f8a2ea3ee9d93ac8005af28#subdirectory=packages/particle-sliders-core",
   "particlegan==0.17.0",
   "safetensors>=0.5",
   "Pillow>=13.0.0",
@@ -19,7 +19,7 @@ dependencies = [
 
 [project.optional-dependencies]
 merge = ["particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@70d98a31177c440e23497ae988e235cc502def20#subdirectory=packages/particle-slider-merging"]
-vibe = ["particle-sliders-vibe[nanoodle] @ git+https://github.com/HyperGAN/particle-sliders.git@c26049ec4531f12ab84e59520372dac684d16800#subdirectory=packages/particle-sliders-vibe"]
+vibe = ["particle-sliders-vibe[nanoodle] @ git+https://github.com/HyperGAN/particle-sliders.git@99818b0bf2c85fd82019f3c18aa0521cd4186289#subdirectory=packages/particle-sliders-vibe"]
 native = ["transformers==5.15.0", "diffusers>=0.36", "huggingface-hub>=1.0", "sentencepiece>=0.2", "numpy>=1.26"]
 test = ["pytest>=8", "PyYAML>=6"]
 hndl = ["hndl==0.10.0", "hypergan @ git+https://github.com/HyperGAN/HyperGAN.git@5f368a3770cf5bdae0448995c9f76e29af8049f7"]
@@ -29,9 +29,11 @@ supra-vibe = "supra.vibe:main"
 
 [project.entry-points."particle_sliders.image_backends"]
 supra = "supra.installed:BACKEND"
+supra_joint2 = "supra.paired_joint2:BACKEND"
 
 [project.entry-points."particle_sliders.inference_backends"]
 supra = "supra.installed:INFERENCE_BACKEND"
+supra_joint2 = "supra.paired_joint2:INFERENCE_BACKEND"
 
 [project.entry-points."particle_sliders.merge_backends"]
 supra = "supra.merge:merge"
@@ -39,6 +41,7 @@ supra-2 = "supra.merge:merge"
 
 [project.entry-points."particle_sliders.training_profiles"]
 supra = "supra.training_profile:profile"
+supra_cycle28 = "supra.training_profile:cycle28_profile"
 
 [tool.setuptools.packages.find]
 where = ["."]

@@ -18,6 +18,24 @@ def test_public_entry_dispatches_the_installed_shared_worker(monkeypatch):
     assert calls == [["train", "--profile", "supra", *argv]]
 
 
+@pytest.mark.parametrize("backend,resume,profile", [
+    ("supra_joint2", False, "supra"), ("supra_joint2", True, "supra"),
+    ("supra", True, "supra_cycle28"), ("supra", False, "supra")])
+def test_archived_cycle28_resume_keeps_its_backend_and_fresh_trains_joint2(
+        monkeypatch, tmp_path, backend, resume, profile):
+    import json
+    import particle_sliders.session_cli as worker
+    calls = []
+    monkeypatch.setattr(worker, "main", lambda argv: calls.append(argv) or "worker-result")
+    config = tmp_path / "session.json"
+    config.write_text(json.dumps(dict(backend=backend, cohort="c", options={})))
+    argv = ["--config", str(config), *(["--resume", str(tmp_path / "training.pt")] if resume else []), "--no-reporting"]
+    assert main(argv) == "worker-result"
+    joined = ["--config=" + str(config), *(["--resume=" + str(tmp_path / "training.pt")] if resume else [])]
+    assert main(joined) == "worker-result"
+    assert calls == [["train", "--profile", profile, *argv], ["train", "--profile", profile, *joined]]
+
+
 def test_public_help_has_isolated_session_and_full_resume_contract(capsys):
     with pytest.raises(SystemExit) as error:
         main(["--help"])

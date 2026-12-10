@@ -1,5 +1,7 @@
 # Finished-output rate guidance: Supra Final Boss
 
+> Note: this run predates the joint2 default (`particle-joint2-r16-v1`); it was measured on the archived adapter-only lifecycle, not on fresh joint2 training.
+
 Use the existing **G0.036 RAW128** Final Boss checkpoint for this measured
 native256 FP32/rank16/batch4/horizon128 setup, at fixed **D0.018** with no particle
 bank. The [portable record](finished-output-rate.json) preserves the exact values.
