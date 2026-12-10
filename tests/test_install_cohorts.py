@@ -29,9 +29,9 @@ def test_default_installer_uses_the_packaged_lifecycle_receipt():
         "git+https://github.com/HyperGAN/particle-sliders.git@"
         + receipt["source_commit"] + "#subdirectory=packages/particle-sliders-core")
     assert metadata["project"]["entry-points"]["particle_sliders.image_backends"] == {
-        "supra": "supra.lifecycle:BACKEND"}
+        "supra": "supra.installed:BACKEND", "supra_joint2": "supra.paired_joint2:BACKEND"}
     assert metadata["project"]["entry-points"]["particle_sliders.inference_backends"] == {
-        "supra": "supra.native_inference:BACKEND"}
+        "supra": "supra.installed:INFERENCE_BACKEND", "supra_joint2": "supra.paired_joint2:INFERENCE_BACKEND"}
 
 
 def test_current_installed_release_guard_and_old_profile_refusal(monkeypatch):
