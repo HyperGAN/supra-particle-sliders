@@ -15,19 +15,29 @@ from .test_lifecycle_closure import configured  # noqa: F401
 from .test_thin_relocation import assets  # noqa: F401
 
 
+def fresh(config):
+    """The default profile trains joint2 under ``supra_joint2`` at its fixed rank and critic width."""
+    value = config.as_dict()
+    value["backend"] = "supra_joint2"
+    for key in ("rank", "critic_width"):
+        value["options"].pop(key, None)
+    return value
+
+
 def test_current_training_profile_preserves_native_qualification(configured):
     _, config = configured
-    request = resolve_request(config.as_dict(), profile=profile(), no_reporting=True)
+    request = resolve_request(fresh(config), profile=profile(), no_reporting=True)
     assert request["profile"] == "supra"
     assert request["resolved"]["profile"]["status"] == "source_only"
-    assert request["training"]["backend"] == "supra"
+    assert request["resolved"]["profile"]["backend"] == "supra_joint2"
+    assert request["training"]["backend"] == "supra_joint2"
     assert request["resolved"]["target_steps"] == 4
 
 
 def test_installed_dispatcher_plan_and_check_without_native_allocation(configured, tmp_path):
     _, config = configured
     path = tmp_path / "session.json"
-    path.write_text(json.dumps(config.as_dict()))
+    path.write_text(json.dumps(fresh(config)))
     environment = dict(os.environ, CUDA_VISIBLE_DEVICES="", HF_HUB_OFFLINE="1", PYTHONPATH="")
     planned = subprocess.run([sys.executable, "-I", "-m", "particle_sliders.session_cli", "plan",
         "--profile", "supra", "--config", str(path), "--no-reporting"],
@@ -35,7 +45,7 @@ def test_installed_dispatcher_plan_and_check_without_native_allocation(configure
     assert planned.returncode == 0, planned.stderr
     request = json.loads(planned.stdout)
     assert request["resolved"]["profile"]["status"] == "source_only"
-    assert request["resolved"]["profile"]["backend"] == "supra"
+    assert request["resolved"]["profile"]["backend"] == "supra_joint2"
     checked = subprocess.run([sys.executable, "-I", "-m", "supra.train",
         "--config", str(path), "--check", "--no-reporting"],
         cwd=tmp_path, env=environment, capture_output=True, text=True, timeout=60)
@@ -43,12 +53,12 @@ def test_installed_dispatcher_plan_and_check_without_native_allocation(configure
     result = json.loads(checked.stdout)
     assert result["status"] == "checked" and result["profile"] == "supra"
     assert result["qualification"] == "source_only" and result["target_steps"] == 4
-    assert json.loads(result["worker_output"]) == {"status": "checked", "backend": "supra"}
+    assert json.loads(result["worker_output"]) == {"status": "checked", "backend": "supra_joint2"}
 
 
 def test_dispatcher_rejects_changed_input_before_output(configured, tmp_path):
     _, config = configured
-    value = config.as_dict()
+    value = fresh(config)
     value["options"]["cache_sha256"] = "0" * 64
     path = tmp_path / "bad-session.json"
     path.write_text(json.dumps(value))

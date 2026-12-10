@@ -1,5 +1,7 @@
 # Learning rates
 
+> Note: the measured guidance below predates the joint2 default (`particle-joint2-r16-v1`); it was measured on the archived adapter-only lifecycle, not on fresh joint2 training.
+
 Current measured guidance: [finished-output recommendation](docs/finished-output-learning-rates.md) and [portable values](docs/finished-output-rate.json). These scoped rates do not change package defaults.
 
 Current training accepts optional `lr` (generator/base rate), `d_lr_mult` (critic multiplier). Omitted values retain the existing recipe defaults. Inputs must be finite positive numbers; booleans are rejected. The shared ParticleGAN recipe constructs every optimizer: D = `lr * d_lr_mult`.

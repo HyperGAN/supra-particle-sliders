@@ -2,10 +2,19 @@
 
 # Supra particle sliders
 
-Fresh training uses ParticleGAN 0.17.0 and `anima-2b-v2` through the
-installed `supra` image backend. Each native self- and cross-attention Q/K/V/O
-has a rank-16 branch sharing one 256×4 bank. The per-position paired critic
-operates on the cached 4×32×32 velocity at sigma 0.15 and response scale 1.
+Fresh training uses ParticleGAN 0.17.0 and the shared-core joint2 winner
+(`particle-joint2-r16-v1`, preset `unified_v17`) through the installed
+`supra_joint2` image backend ([supra/paired_joint2.py](supra/paired_joint2.py)).
+Each native self- and cross-attention Q/K/V/O has a rank-16 branch; all branches
+route through one shared mixing net and one 256×4 bank. The plain joint
+comparator critic (`JointComparatorCritic`; the velocity has no memory channel)
+operates per position on the cached 4×32×32 velocity at sigma 0.15 and response
+scale 1. Learning rates, steps and batch are unchanged.
+Archived `anima-2b-v2` (cycle28, `PairedFormCritic`) RAWs and FULLs made under
+the `supra` backend keep loading and resuming through the unchanged
+[supra/paired.py](supra/paired.py); resume them with `--profile supra_cycle28`
+(`python -m supra.train` selects it for a `--resume` whose configuration names
+`supra`). A fresh configuration names `supra_joint2`.
 Use the same admitted model, positive/neutral cache, contexts and digests.
 Omit legacy `critic_width` and calibrated `response_scale` fields on a fresh
 configuration so it takes the paired defaults. The CPU regression exercises
@@ -28,6 +37,8 @@ accepts fixed gains or a calibrated activation gate on the conditional Euler pat
 [Adaptive `supra-vibe` data collection](VIBE.md) records finished-image scores
 and exports a qualified manifest. The same guide links the archived EMPF/HNDL
 experiment and its exact RAW64 replay evidence.
+
+> Note: The guidance below predates the joint2 default (`particle-joint2-r16-v1`); it was measured on the archived adapter-only lifecycle, not on fresh joint2 training.
 
 **Current finished-image guidance:** use the existing Final Boss G **`0.036`**
 RAW128 at fixed D `0.018`, no bank (`lr=0.036`, `d_lr_mult=0.5`,
@@ -209,7 +220,7 @@ from particle_sliders.lifecycle import SessionConfig, open_session
 from particle_sliders.inference import open_inference
 
 # native_config is the parsed existing configs/supra/prompts-final-boss.yaml.
-config = SessionConfig("supra", "new-supra-image-v1-cohort",
+config = SessionConfig("supra_joint2", "new-supra-image-v1-cohort",
     native_config=native_config, cache=cache_path, cache_sha256=cache_sha256,
     contexts=contexts_path, contexts_sha256=contexts_sha256,
     frozen_base_sha256=frozen_base_sha256, device="cuda:0", rank=16,
