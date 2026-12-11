@@ -16,7 +16,7 @@ from . import native_model
 from .shared import file_sha, verify_imported_sources
 
 GRAPH = Path(__file__).with_name("supra_lora.hndl")
-CORE_COMMIT = "0f72a7fdb1364dacead7807a03224cee807d760d"
+CORE_COMMIT = "d19d573645001a4bdffebe933d79911319965d21"
 PROFILE = "supra-hypergan-hndl-engine-v2"
 LOCK = Path(__file__).with_name("engine-hndl-receipt.json")
 
