@@ -29,19 +29,26 @@ def test_default_installer_uses_the_packaged_lifecycle_receipt():
         "git+https://github.com/HyperGAN/particle-sliders.git@"
         + receipt["source_commit"] + "#subdirectory=packages/particle-sliders-core")
     assert metadata["project"]["entry-points"]["particle_sliders.image_backends"] == {
-        "supra": "supra.lifecycle:BACKEND"}
+        "supra": "supra.installed:BACKEND", "supra_joint2": "supra.paired_joint2:BACKEND"}
     assert metadata["project"]["entry-points"]["particle_sliders.inference_backends"] == {
-        "supra": "supra.native_inference:BACKEND"}
+        "supra": "supra.installed:INFERENCE_BACKEND", "supra_joint2": "supra.paired_joint2:INFERENCE_BACKEND"}
 
 
-def test_current_installed_release_guard_and_old_profile_refusal():
+def test_current_installed_release_guard_and_old_profile_refusal(monkeypatch):
     from importlib.metadata import version
     import pytest
     from supra.native_io import verify_sources
+    import particle_sliders.engine as engine
     from particle_sliders.engine import ConditionalParticleGAN, PG_VERSION, PG_SOURCE_PROFILE
     from particle_sliders.engine import validate_engine_domain
     verify_sources()
-    assert version('particle-sliders-core') == '0.16.0'
-    assert (PG_VERSION, PG_SOURCE_PROFILE) == ('0.16.0', 'release-0.16.0')
+    assert version('particle-sliders-core') == '0.17.0'
+    assert (PG_VERSION, PG_SOURCE_PROFILE) == ('0.17.0', 'release-0.17.0')
+    # Core 0.17.0 records a declared source profile as provenance instead of
+    # refusing it; Supra's own source gate still refuses an old profile.
+    recorded = validate_engine_domain((1, 4, 1, 2, 2), response_domain='continuous_field',
+                                      pg_source_profile='release-0.11.0')
+    assert recorded['pg_source_profile'] == 'release-0.11.0'
+    monkeypatch.setattr(engine, 'PG_SOURCE_PROFILE', 'release-0.11.0')
     with pytest.raises(ValueError, match='source profile'):
-        validate_engine_domain((1, 4, 1, 2, 2), response_domain='continuous_field', pg_source_profile='release-0.11.0')
+        verify_sources()

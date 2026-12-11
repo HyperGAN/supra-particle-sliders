@@ -49,7 +49,7 @@ def test_exact_wheel_contents_and_metadata(profile, built_wheels):
             assert "supra-vibe = supra.vibe:main" in entries
         else:
             assert str(version) == "0.4.0.dev3" and "supra_hndl" in entries
-            assert any("317e0c1c1a234db5d440ab3fad97f50b62e0a04b" in requirement
+            assert any("0f72a7fdb1364dacead7807a03224cee807d760d" in requirement
                        for requirement in metadata.get_all("Requires-Dist"))
 
 
