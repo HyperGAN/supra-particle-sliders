@@ -14,7 +14,7 @@ import pytest
 STABLE = set("""__init__.py cache.py campaign.py card.py convergence.py engine-receipt.json
 distillation.py fresh_cache.py learning_rates.py lifecycle.py merge.py native_inference.py native_io.py
 native_model.py runtime.py scheduled_inference.py shared.py step_strength.py thin-product-provenance.json
-response_binding.py fibo_hndl.py fibo_hndl_010_sources.json fibo_critic.hndl fibo_projection.hndl
+installed.py paired.py paired_joint2.py response_binding.py fibo_hndl.py fibo_hndl_010_sources.json fibo_critic.hndl fibo_projection.hndl
 train.py training_profile.py licenses/LICENSE licenses/LICENSE-Supra2-IMG licenses/NOTICE""".split())
 CANDIDATE = {"hndl.py", "hndl_lifecycle.py", "hndl_inference.py", "supra_lora.hndl", "engine-hndl-receipt.json"}
 
@@ -41,6 +41,9 @@ def test_exact_wheel_contents_and_metadata(profile, built_wheels):
         assert not any(name.startswith("supra_pg0100_vibe/") for name in names)
         metadata = BytesParser().parsebytes(wheel.read(next(name for name in names if name.endswith(".dist-info/METADATA"))))
         assert metadata["Name"] == "supra-particle-sliders"
+        requirements = [req.replace(" ", "") for req in metadata.get_all("Requires-Dist")]
+        assert "particlegan==0.18.0" in requirements
+        assert any("e61aea24da8bbc427b04c779f0d628afd45303ed" in req for req in requirements)
         version = Version(metadata["Version"])
         assert version.is_prerelease == (profile == "CANDIDATE")
         entries = wheel.read(next(name for name in names if name.endswith(".dist-info/entry_points.txt"))).decode()
@@ -49,8 +52,6 @@ def test_exact_wheel_contents_and_metadata(profile, built_wheels):
             assert "supra-vibe = supra.vibe:main" in entries
         else:
             assert str(version) == "0.4.0.dev3" and "supra_hndl" in entries
-            assert any("e61aea24da8bbc427b04c779f0d628afd45303ed" in requirement
-                       for requirement in metadata.get_all("Requires-Dist"))
 
 
 @pytest.mark.parametrize("available,expected", [("both", "0.3.2"), ("candidate_only", "0.4.0.dev3")])
