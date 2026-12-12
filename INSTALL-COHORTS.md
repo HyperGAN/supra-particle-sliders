@@ -1,9 +1,8 @@
 # Installation cohorts
 
 Install this checkout in a fresh Python 3.11 or later environment. It pins core
-0.16.0 at `317e0c1c1a234db5d440ab3fad97f50b62e0a04b` and ParticleGAN 0.16.0.
-
-> Note: that 0.16.0 lock (`backend.lock.json`) is the archived adapter-GAN lifecycle. The `pyproject.toml` install now pins core 0.17.0 at `d19d573645001a4bdffebe933d79911319965d21` and ParticleGAN 0.17.0 for fresh joint2 (`particle-joint2-r16-v1`) training.
+0.18.0 at `e61aea24da8bbc427b04c779f0d628afd45303ed` and ParticleGAN 0.18.0.
+Fresh fits use `particle-joint2-r16-v1` with `unified_v20`.
 
 ```sh
 python -m pip install '.[test]'
