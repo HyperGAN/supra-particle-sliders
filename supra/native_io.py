@@ -30,7 +30,7 @@ def verify_sources():
     from importlib.metadata import distribution, version
     receipt = verify_imported_sources(LOCK)
     if (receipt.get("schema") != "supra-recursive-core-closure-v1"
-            or receipt.get("source_commit") != "e61aea24da8bbc427b04c779f0d628afd45303ed"
+            or receipt.get("source_commit") != "9700a8efb031fb0f52380578ab9a4ec8e9c1393a"
             or receipt.get("namespaces") != ["concept_slider_core", "particle_sliders"]):
         raise ValueError("Current core closure identity contradicts the source receipt")
     dependency = distribution('particle-sliders-core')

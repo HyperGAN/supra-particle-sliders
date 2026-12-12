@@ -1,6 +1,6 @@
 {
   "hndl_version": "0.10.0",
-  "hypergan_commit": "47bddd1bc639cdd84f25c035a70e336f0608bfa3",
+  "hypergan_commit": "ea6e227fbe63b26b0129390d2589ea6ab1316ee7",
   "namespaces": [
     "concept_slider_core",
     "particle_sliders"
@@ -10,7 +10,7 @@
   "pg_version": "0.18.0",
   "pg_wheel_sha256": "78d6c4ae71745f9da769792e64e91bab45648ea361ac895608db2e5fe930d9b8",
   "schema": "supra-hndl-recursive-core-closure-v2",
-  "source_commit": "e61aea24da8bbc427b04c779f0d628afd45303ed",
+  "source_commit": "9700a8efb031fb0f52380578ab9a4ec8e9c1393a",
   "source_sha256": {
     "concept_slider_core/__init__.py": "f56095b07df19a43819d4a5e37ead17cac73899f93db3e23cd832cf757edad5c",
     "particle_sliders/LICENSE": "2b61d4a8dd7a958b99133a92e92eede6f5e8b0f7b44d234665f822051e530685",
@@ -48,7 +48,7 @@
     "particle_sliders/execution/merge.py": "15409b32f2375549a216ed9a2e6fa8aa328035d930c5ebb636813ae7f651573c",
     "particle_sliders/execution/merge_probe.py": "8210f533342f89c0db62adda8c5e300763ad8f0240b77f196538a5158d3cbf0a",
     "particle_sliders/execution/process_identity.py": "90a7a2e7c8df9102bfcb00ebbd6c0b1079d9ea9b0f6378aceca627a2f9d5a733",
-    "particle_sliders/execution/reporting.py": "c7766d075ab547ed897603189ffd77f6faf751245aeb33b9dfb030d62ba22908",
+    "particle_sliders/execution/reporting.py": "fc18376c2612df8cafb0f0e6092103d1004051bc4d42c954e10d03613170c377",
     "particle_sliders/execution/request.py": "aec5d67f726f032da7cd08182f74e2262bf971f84d7c3a63ba1e9c7d05d35ae0",
     "particle_sliders/execution/session_worker.py": "70d9c7767f75227cf4e475af81fa2884be6afcff510254e96a95dd093b5cdc7f",
     "particle_sliders/field_critic.py": "4fbff8f1a01497f43c4b50b116a69bde5b01a6aeff6bb63d4e0c9418e69f39d1",

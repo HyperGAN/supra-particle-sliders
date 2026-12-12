@@ -37,7 +37,7 @@ def test_real_hndl_lora_matches_native_forward_gradients_and_state(strength):
     for (name, parameter), (other, current) in zip(native.named_parameters(), bound.named_parameters()):
         assert name == other and parameter.requires_grad == current.requires_grad
         assert parameter.grad is None and current.grad is None or torch.equal(parameter.grad, current.grad)
-    assert "47bddd1bc639cdd84f25c035a70e336f0608bfa3" in bound.extra_repr()
+    assert "ea6e227fbe63b26b0129390d2589ea6ab1316ee7" in bound.extra_repr()
     assert not torch.cuda.is_initialized()
 
 
