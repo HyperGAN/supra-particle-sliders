@@ -11,6 +11,7 @@ requires-python = ">=3.11,<3.15"
 license = {file = "LICENSE"}
 dependencies = [
   "hndl==0.10.0",
+  "particlegan==0.18.0",
   "hypergan @ git+https://github.com/HyperGAN/HyperGAN.git@47bddd1bc639cdd84f25c035a70e336f0608bfa3",
   "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@e61aea24da8bbc427b04c779f0d628afd45303ed#subdirectory=packages/particle-sliders-core",
   "safetensors>=0.5",
