@@ -2,8 +2,8 @@
 
 # Supra particle sliders
 
-Fresh training uses ParticleGAN 0.17.0 and the shared-core joint2 winner
-(`particle-joint2-r16-v1`, preset `unified_v17`) through the installed
+Fresh training uses ParticleGAN 0.18.0 and the shared-core joint2 winner
+(`particle-joint2-r16-v1`, preset `unified_v20`) through the installed
 `supra_joint2` image backend ([supra/paired_joint2.py](supra/paired_joint2.py)).
 Each native self- and cross-attention Q/K/V/O has a rank-16 branch; all branches
 route through one shared mixing net and one 256×4 bank. The plain joint

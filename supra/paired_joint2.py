@@ -112,7 +112,7 @@ class Joint2Backend(Backend):
 
 
 BACKEND = Joint2Backend(NAME, replace(CAPABILITIES, generator_arm="routed_particle_gan",
-                                      qualification="Joint2 (particle-joint2-r16-v1) PG0.17.0 CPU software cohort; "
+                                      qualification="Joint2 (particle-joint2-r16-v1) PG0.18.0 CPU software cohort; "
                                                     "pretrained/native CUDA qualification pending"),
                         prepare, validate, preflight=preflight)
 INFERENCE_BACKEND = InferenceBackend(NAME, replace(RENDER_CAPABILITIES, generator_arm="routed_particle_gan"),

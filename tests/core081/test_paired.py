@@ -34,7 +34,7 @@ def test_native_qkvo_exact_resume_and_raw(assets, module, name, critic):
     frozen = _hash(runtime.model.state_dict())
     with module.BACKEND.open(config, runtime=runtime) as session:
         game = session.game
-        assert game.signature["pg_version"] == "0.17.0" and game.sigma == .15
+        assert game.signature["pg_version"] == "0.18.0" and game.sigma == .15
         assert game.network.particles.shape == (256, 4)
         assert len(game.network.branches) == 8 * len(runtime.model.blocks)
         assert all(branch.down.out_features == 16 for branch in game.network.branches)
@@ -84,8 +84,8 @@ def test_installed_paired_backend_loads_current_full_and_raw(assets, module, nam
     config = _config(name, "paired-supra-load", runtime, native_config, cache, contexts)
     installed = backend(name)
     with installed.open_training(config, runtime=runtime) as session:
-        assert session.game.signature["pg_version"] == "0.17.0"
-        assert session.game.recipe.effective_critic_formulation == "unified_v17"
+        assert session.game.signature["pg_version"] == "0.18.0"
+        assert session.game.recipe.effective_critic_formulation == "unified_v20"
         expected = session.evaluate(0)
         full = session.checkpoint()
         raw = session.export_inference(selection="raw")
