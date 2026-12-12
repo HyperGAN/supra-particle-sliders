@@ -48,7 +48,7 @@ def test_fresh_receipt_binds_actual_scale_and_every_unique_row(configured, tmp_p
         session.step()
         receipt = json.loads(open(config.options['cache_receipt']).read())
         assert receipt['source_identity']['core_origin']['module'] == 'particle_sliders/backends.py'
-        assert receipt['source_identity']['core_origin']['commit'] == 'd19d573645001a4bdffebe933d79911319965d21'
+        assert receipt['source_identity']['core_origin']['commit'] == 'e61aea24da8bbc427b04c779f0d628afd45303ed'
 
 
 @pytest.mark.parametrize('key', ['response_scale', 'source_identity', 'cache_sha256',

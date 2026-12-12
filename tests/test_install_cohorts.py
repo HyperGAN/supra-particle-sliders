@@ -42,9 +42,9 @@ def test_current_installed_release_guard_and_old_profile_refusal(monkeypatch):
     from particle_sliders.engine import ConditionalParticleGAN, PG_VERSION, PG_SOURCE_PROFILE
     from particle_sliders.engine import validate_engine_domain
     verify_sources()
-    assert version('particle-sliders-core') == '0.17.0'
-    assert (PG_VERSION, PG_SOURCE_PROFILE) == ('0.17.0', 'release-0.17.0')
-    # Core 0.17.0 records a declared source profile as provenance instead of
+    assert version('particle-sliders-core') == '0.18.0'
+    assert (PG_VERSION, PG_SOURCE_PROFILE) == ('0.18.0', 'release-0.18.0')
+    # Core 0.18.0 records a declared source profile as provenance instead of
     # refusing it; Supra's own source gate still refuses an old profile.
     recorded = validate_engine_domain((1, 4, 1, 2, 2), response_domain='continuous_field',
                                       pg_source_profile='release-0.11.0')

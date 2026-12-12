@@ -1,4 +1,4 @@
-"""Distinct Supra core 0.17.0 / ParticleGAN 0.17.0/HyperGAN develop/HNDL lifecycle candidate.
+"""Distinct Supra core 0.18.0 / ParticleGAN 0.18.0/HyperGAN develop/HNDL lifecycle candidate.
 
 The product validates its native assets and owns orchestration. All network
 execution, GAN updates, optimizers, penalties and checkpoint validation stay in

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Train the canonical ParticleGAN 0.17.0 Supra session through the shared dispatcher."""
+"""Train the canonical ParticleGAN 0.18.0 Supra session through the shared dispatcher."""
 from pathlib import Path
 import sys
 

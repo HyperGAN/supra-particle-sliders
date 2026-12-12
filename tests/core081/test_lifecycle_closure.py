@@ -187,7 +187,7 @@ def test_current_learning_rates_reach_optimizers_and_resume(configured):
     with lifecycle.BACKEND.open(config, runtime=runtime) as first:
         from particlegan import get_recipe
         assert first.game.prior is None
-        recipe = get_recipe('unified_v17')
+        recipe = get_recipe('unified_v20')
         assert first.game.recipe.critic_formulation == recipe.critic_formulation
         assert first.game.recipe.optimizer_family == recipe.optimizer_family
         assert not first.game.recipe.ema_decay
