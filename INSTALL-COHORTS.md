@@ -1,7 +1,7 @@
 # Installation cohorts
 
 Install this checkout in a fresh Python 3.11 or later environment. It pins core
-0.18.0 at `e61aea24da8bbc427b04c779f0d628afd45303ed` and ParticleGAN 0.18.0.
+0.18.0 at `9700a8efb031fb0f52380578ab9a4ec8e9c1393a` and ParticleGAN 0.18.0.
 Fresh fits use `particle-joint2-r16-v1` with `unified_v20`.
 
 ```sh
