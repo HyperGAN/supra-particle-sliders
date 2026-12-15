@@ -8,7 +8,7 @@ if (importlib.util.find_spec("supra.hndl") is None
         or version("supra-particle-sliders") == "0.3.2"):
     pytest.skip("separate HyperGAN/HNDL wheel required", allow_module_level=True)
 
-if version("particle-sliders-core") != "0.18.0":
+if version("particle-sliders-core") != "0.18.1":
     pytest.skip("requires the distinct core0.13 HyperGAN/HNDL environment", allow_module_level=True)
 
 import torch
@@ -37,7 +37,7 @@ def test_real_hndl_lora_matches_native_forward_gradients_and_state(strength):
     for (name, parameter), (other, current) in zip(native.named_parameters(), bound.named_parameters()):
         assert name == other and parameter.requires_grad == current.requires_grad
         assert parameter.grad is None and current.grad is None or torch.equal(parameter.grad, current.grad)
-    assert "ea6e227fbe63b26b0129390d2589ea6ab1316ee7" in bound.extra_repr()
+    assert "872f00cf5535280c3eb54c18cd1ba1f2b01f1922" in bound.extra_repr()
     assert not torch.cuda.is_initialized()
 
 
