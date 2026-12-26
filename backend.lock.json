@@ -7,7 +7,7 @@
   "role": "Shared native-response GAN lifecycle and optimizer; the product owns its DiT and native LoRA",
   "historical_core_commit": "a119ca1ecd3d5d6c437065839d22739b04f2f4d8",
   "historical_dit_sha256": "640851f4570d0f9eacccac70022f06668ddf92dcf8629e978a76443db60acdc4",
-  "core_commit": "9e3a89867cf98109c0cc8e8ef7800449697bfdd9",
+  "core_commit": "0fcc428add5f94378cf57e7170c682d20b814b50",
   "core_version": "0.18.1",
   "particlegan_version": "0.18.1"
 }
