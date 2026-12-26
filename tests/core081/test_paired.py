@@ -8,7 +8,9 @@ from particle_sliders.engine import _hash
 from particle_sliders.lifecycle import SessionConfig
 
 from supra import native_io, paired, paired_joint2
-from .test_thin_relocation import assets
+from . import test_thin_relocation
+
+assets = test_thin_relocation.assets
 
 # (module, backend name, critic class name): fresh joint2 first, archived cycle28 side by side.
 FORMULATIONS = [(paired_joint2, "supra_joint2", "JointComparatorCritic"),
@@ -34,7 +36,7 @@ def test_native_qkvo_exact_resume_and_raw(assets, module, name, critic):
     frozen = _hash(runtime.model.state_dict())
     with module.BACKEND.open(config, runtime=runtime) as session:
         game = session.game
-        assert game.signature["pg_version"] == "0.17.0" and game.sigma == .15
+        assert game.signature["pg_version"] == "0.18.1" and game.sigma == .15
         assert game.network.particles.shape == (256, 4)
         assert len(game.network.branches) == 8 * len(runtime.model.blocks)
         assert all(branch.down.out_features == 16 for branch in game.network.branches)
@@ -71,6 +73,29 @@ def test_joint2_shares_one_net_and_stamps_the_winner(assets):
         assert session.game.recipe.effective_critic_formulation == joint2.PRESET
 
 
+def test_joint2_cli_delivers_both_formats_from_one_live_fit(assets, tmp_path):
+    from particle_sliders.execution.session_worker import deliver, export_policy, save_checkpoint
+    from particle_sliders.export_v2 import EXPORT_V2, verify_receipt
+    from particle_sliders.inference import read_inference
+    from particle_sliders.lifecycle import read_packet
+
+    runtime, native_config, cache, contexts = assets
+    runtime.rank = 16
+    config = _config("supra_joint2", "delivery", runtime, native_config, cache, contexts)
+    full = tmp_path / "training.pt"
+    with paired_joint2.BACKEND.open(config, runtime=runtime) as session:
+        session.step()
+        checkpoint = save_checkpoint(session, full, export_policy(None, None))
+        assert export_policy(None, full) == EXPORT_V2
+        deliver(session, tmp_path, checkpoint, selection="raw", export_format="both")
+        assert session.checkpoint()["sha256"] == read_packet(full)["sha256"]
+    local, portable = tmp_path / "adapter.pt", tmp_path / "adapter-v2.pt"
+    first, second = verify_receipt(local), verify_receipt(portable)
+    assert first["report"] == second["report"]
+    assert first["training_sha256"] == second["training_sha256"] == checkpoint["sha256"]
+    assert _hash(read_packet(local)["payload"]["adapter"]["network"]) == _hash(read_inference(portable)["network"])
+
+
 @pytest.mark.parametrize("module,name,critic", FORMULATIONS, ids=IDS)
 def test_installed_paired_backend_loads_current_full_and_raw(assets, module, name, critic):
     from unittest.mock import patch
@@ -84,8 +109,8 @@ def test_installed_paired_backend_loads_current_full_and_raw(assets, module, nam
     config = _config(name, "paired-supra-load", runtime, native_config, cache, contexts)
     installed = backend(name)
     with installed.open_training(config, runtime=runtime) as session:
-        assert session.game.signature["pg_version"] == "0.17.0"
-        assert session.game.recipe.effective_critic_formulation == "unified_v17"
+        assert session.game.signature["pg_version"] == "0.18.1"
+        assert session.game.recipe.effective_critic_formulation == "unified_v20"
         expected = session.evaluate(0)
         full = session.checkpoint()
         raw = session.export_inference(selection="raw")

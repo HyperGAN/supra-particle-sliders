@@ -2,14 +2,20 @@
 
 # Supra particle sliders
 
-Fresh training uses ParticleGAN 0.17.0 and the shared-core joint2 winner
-(`particle-joint2-r16-v1`, preset `unified_v17`) through the installed
+Fresh training uses ParticleGAN 0.18.1 and the shared-core joint2 winner
+(`particle-joint2-r16-v1`, preset `unified_v20`) through the installed
 `supra_joint2` image backend ([supra/paired_joint2.py](supra/paired_joint2.py)).
 Each native self- and cross-attention Q/K/V/O has a rank-16 branch; all branches
 route through one shared mixing net and one 256×4 bank. The plain joint
 comparator critic (`JointComparatorCritic`; the velocity has no memory channel)
 operates per position on the cached 4×32×32 velocity at sigma 0.15 and response
 scale 1. Learning rates, steps and batch are unchanged.
+
+Fresh CLI runs apply Export v2 to the delivered adapter after saving FULL.
+Keep the `.export-v2.json` receipt with each adapter. Use those delivered
+weights for strength selection and any downstream teacher. Training resumes
+from the original FULL with its recorded export policy.
+
 Archived `anima-2b-v2` (cycle28, `PairedFormCritic`) RAWs made under the
 `supra` backend keep loading through the unchanged [supra/paired.py](supra/paired.py).
 A FULL binds the source of every module its backend, network and critic reach,
@@ -213,12 +219,14 @@ No base weights are redistributed.
 After separately reviewed installation in a native Supra environment, supply
 already admitted local config/context/cache assets and their exact digests:
 
-New training uses `ema_decay=None`; evaluate and export the actual RAW network.
-Do not enable EMA or compare an averaged network with RAW for this recipe.
+New training uses `ema_decay=None`. The RAW network supplies the starting
+weights for delivery calibration.
 
 ```python
 from particle_sliders.lifecycle import SessionConfig, open_session
 from particle_sliders.inference import open_inference
+from particle_sliders.execution.session_worker import deliver_native, save_checkpoint
+from particle_sliders.export_v2 import EXPORT_V2, verify_receipt
 
 # native_config is the parsed existing configs/supra/prompts-final-boss.yaml.
 config = SessionConfig("supra_joint2", "new-supra-image-v1-cohort",
@@ -229,8 +237,9 @@ config = SessionConfig("supra_joint2", "new-supra-image-v1-cohort",
 # These native calls require separate GPU admission; none ran in this draft.
 with open_session(config) as session:
     session.train(stop_after=80, on_step=hypergan_observer)
-    session.checkpoint("new-run/training.pt")
-    session.export_inference("new-run/adapter.pt", selection="raw")
+    save_checkpoint(session, "new-run/training.pt", EXPORT_V2)
+    deliver_native(session, "new-run/adapter.pt", checkpoint="new-run/training.pt", policy=EXPORT_V2)
+verify_receipt("new-run/adapter.pt")
 with open_inference("new-run/adapter.pt", options=dict(device="cuda:0",
         frozen_base_sha256=frozen_base_sha256)) as session:
     image = session.render(prompt="a red cup", strength=.5, seed=42, steps=50, cfg=3.)
